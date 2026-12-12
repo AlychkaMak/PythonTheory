@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Основы Python — InkCode</title>
+<style>
+:root{
+  --bg:#ffffff; --text:#1a1a1a; --muted:#6b6b6b; --faint:#9a9a9a;
+  --accent:#2f6fb3; --accent-soft:#f1f5f9; --border:#e6e6e6; --line:#d4d4d4;
+  --err:#b23a3a;
+  --code-bg:#f7f7f7; --code-text:#2b2b2b; --code-kw:#2f6fb3; --code-fn:#1f1f1f;
+  --code-str:#3d7a4f; --code-num:#8a5a2b; --code-com:#9a9a9a;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --mono:"JetBrains Mono","Fira Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+.topnav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topnav .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
+.brand{font-weight:700;letter-spacing:-.02em;white-space:nowrap;color:var(--text);text-decoration:none;font-size:18px}
+.brand span{color:var(--text)}
+.brand small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.navlinks{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px 0;margin-left:auto}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{flex:0 0 auto;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.navlinks a:hover{color:var(--text)}
+.navlinks a.active{color:var(--text);background:var(--accent-soft)}
+
+.hero{padding:56px 0 28px}
+.hero .tag{display:inline-block;color:var(--muted);font-weight:500;font-size:14px;letter-spacing:.02em;margin-bottom:12px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em;font-weight:700}
+.hero p{margin:0;color:var(--muted);font-size:18px;max-width:640px}
+
+section.card{padding:40px 0;border-top:1px solid var(--border)}
+section.card h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(22px,3.2vw,27px);line-height:1.25;margin:0 0 16px;letter-spacing:-.01em;font-weight:700}
+.num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:15px;font-weight:600}
+h3{font-size:18px;margin:24px 0 8px;font-weight:600}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:24px}
+li{margin:4px 0}
+li::marker{color:var(--faint)}
+strong{font-weight:600}
+
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--border);color:var(--text);padding:0 5px;border-radius:5px;white-space:nowrap}
+code.err{color:var(--err)}
+
+.def{border-left:3px solid var(--line);padding:4px 0 4px 16px;margin:0 0 16px;font-weight:600;font-size:18px}
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:18px 0 0}
+.callout b.label{color:var(--text)}
+.mistakes{border-left:3px solid var(--line);padding:4px 0 4px 16px;margin:18px 0 0}
+.mistakes b.label{color:var(--err)}
+.mistakes ul{margin:6px 0 0}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.chips li{border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:15px}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 14px;padding:0;list-style:none}
+.flow li{border:1px solid var(--border);border-radius:8px;padding:4px 12px;font-size:15px}
+.flow li.arrow{border:0;padding:0 2px;color:var(--faint);font-weight:600}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.box{border-top:1px solid var(--border);padding:12px 0 0}
+.box h3{margin:0 0 8px}
+.box ul{margin:0}
+
+.code{position:relative;margin:12px 0 16px;border-radius:8px;overflow:hidden;background:var(--code-bg);border:1px solid var(--border)}
+.code .head{display:flex;justify-content:space-between;align-items:center;padding:5px 6px 5px 16px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-family:var(--mono)}
+.code button{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+.code button:hover{color:var(--text);border-color:var(--muted)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:15px;line-height:1.55;color:var(--code-text);tab-size:4}
+.code pre.out{background:#fbfbfb;border-top:1px solid var(--border);color:#444}
+.code .outlabel{font-family:var(--sans);color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:6px 16px 0;background:#fbfbfb;border-top:1px solid var(--border)}
+.k{color:var(--code-kw)} .f{color:var(--code-fn);font-weight:600} .s{color:var(--code-str)} .n{color:var(--code-num)} .c{color:var(--code-com)}
+.bad{color:var(--err);text-decoration:wavy underline var(--err)}
+
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+tr:last-child td{border-bottom:0}
+td code{white-space:normal}
+
+footer{padding:28px 0 40px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;text-align:center}
+footer .brand{font-size:16px}
+footer p{margin:4px 0 0}
+
+@media (max-width:720px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .topnav .wrap{flex-direction:column;align-items:stretch;gap:0;padding-top:8px}
+  .navlinks{margin-left:0;padding:6px 0 8px}
+  section.card{padding:30px 0}
+  .grid2{grid-template-columns:1fr;gap:18px}
+  .hero{padding:32px 0 20px}
+  .code pre{font-size:14px}
+}
+@media print{.topnav,.code button{display:none}}
+
+:root{--bg:#fff;--text:#202124;--muted:#65676d;--border:#e7e8eb;--line:#d6d8dd;--accent:#315c9b;--accent-soft:#eef3fa;--code-bg:#f5f6f8;--code-text:#25272b;--code-fn:#315c9b;--code-kw:#315c9b;--faint:#737780;--err:#a33b3b}
+html{scroll-padding-top:28px}body{font-size:15px;line-height:1.6}.wrap{max-width:850px;padding:0 36px}.topnav{position:fixed;inset:0 auto 0 0;width:254px;background:var(--bg);border-right:1px solid var(--border);border-bottom:0;backdrop-filter:none}.topnav .wrap{display:flex;flex-direction:column;align-items:stretch;padding:30px 20px;gap:24px;height:100%}.brand{font-size:22px}.navlinks{display:flex;flex-direction:column;overflow:auto;margin:0;padding:0;gap:3px}.navtitle{font-size:10px;letter-spacing:.13em;color:var(--muted);font-weight:700;margin:0 10px 10px}.navlinks a{font-size:13px;padding:8px 10px;border-radius:6px;white-space:normal}.navlinks a.active{background:var(--accent-soft);color:var(--accent)}.hero,main,footer{margin-left:254px!important}.hero{padding:42px 0 24px}.hero h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}.hero .tag{font-size:11px;letter-spacing:.14em;font-weight:700}.hero p{font-size:15px}main.wrap{max-width:920px;margin-right:auto}section.card{padding:25px 0}section.card h2{font-size:22px;display:block;margin-bottom:12px}h3{font-size:16px;margin:17px 0 7px}.def{font-size:16px;border:0;padding:0;margin-bottom:12px}.callout,.mistakes{border-left:2px solid var(--line);padding:6px 12px;margin:12px 0;background:var(--code-bg)}.code{margin:9px 0 12px;border-radius:7px}.code pre{font-size:13px;padding:11px 14px}.code .head{padding:4px 8px 4px 14px}.code button{background:var(--bg);color:var(--muted);font-size:11px}.code pre.out,.code .outlabel{background:var(--bg);color:var(--muted)}table{font-size:14px}th,td{padding:9px 10px}#cheat{border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:12px}details{margin:8px 0}summary{cursor:pointer;color:var(--muted);font-size:13px;padding:5px 0}summary:hover{color:var(--accent)}#theme{margin-top:auto;align-self:flex-start;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);padding:6px 12px;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}html[data-theme=dark]{color-scheme:dark;--bg:#18191c;--text:#e5e7eb;--muted:#a9adb5;--faint:#a9adb5;--border:#34363c;--line:#454851;--accent:#a5c7ff;--accent-soft:#252f40;--code-bg:#222429;--code-text:#e5e7eb;--code-fn:#a5c7ff;--code-kw:#a5c7ff;--code-str:#a2d4a9;--code-num:#e3ba86;--err:#f0a0a0} @media(min-width:1200px){main.wrap{margin-left:calc(254px + (100vw - 254px - 920px)/2)!important}}@media(max-width:760px){html{scroll-padding-top:105px}.topnav{position:sticky;top:0;width:100%;border-right:0;border-bottom:1px solid var(--border)}.topnav .wrap{padding:10px 16px;gap:5px;position:relative}.navlinks{flex-direction:row;overflow-x:auto}.navlinks a{white-space:nowrap}.navtitle{display:none}#theme{position:absolute;right:16px;top:8px}.hero,main,footer{margin-left:0!important}.wrap{padding:0 18px}.hero{padding:28px 0 20px}.hero h1{font-size:28px}.grid2{grid-template-columns:1fr}section.card{padding:22px 0}}@media print{.hero,main,footer{margin-left:0!important}.topnav{display:none}details{display:block}}
+.hero .wrap{max-width:920px} @media(min-width:761px) and (max-width:1199px){.hero .wrap{margin-left:0}}</style>
+</head>
+<body>
+<nav aria-label="Содержание" class="topnav">
+<div class="wrap">
+<a class="brand" href="#top"><span>Ink</span>Code<small>Python</small></a>
+<div class="navlinks"><div class="navtitle">СОДЕРЖАНИЕ</div><a href="#cheat">Шпаргалка</a>
+<a href="#s1">Программирование</a>
+<a href="#s2">Алгоритмы</a>
+<a href="#s3">Устройство компьютера</a>
+<a href="#s4">Языки программирования</a>
+<a href="#s5">Среда разработки</a>
+<a href="#s6">Вывод · print()</a>
+<a href="#s7">Ввод · input()</a>
+<a href="#s8">Переменные</a>
+<a href="#s9">Строки и сложение</a>
+<a href="#s10">Преобразование · int()</a>
+
+</div>
+<button aria-label="Переключить тему" id="theme" type="button">◐</button></div>
+</nav>
+<header class="hero" id="top">
+<div class="wrap">
+<div class="tag">PYTHON / ОСНОВЫ</div>
+<h1>Основы программирования и Python</h1>
+<p>Краткий справочник: определения, синтаксис и примеры.</p>
+</div>
+</header>
+<main class="wrap"><section class="card" id="cheat">
+<h2>Шпаргалка</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Запись</th><th>Что делает</th></tr></thead>
+<tbody>
+<tr><td><code>print(...)</code></td><td>выводит на экран</td></tr>
+<tr><td><code>input("...")</code></td><td>спрашивает и ждёт ответ пользователя, возвращает текст</td></tr>
+<tr><td><code>переменная = значение</code></td><td>записывает значение справа в переменную слева</td></tr>
+<tr><td><code>"текст"</code> или <code>'текст'</code></td><td>строка - текст всегда в кавычках</td></tr>
+<tr><td><code>+</code> между строками</td><td>склеивает строки</td></tr>
+<tr><td><code>int(...)</code></td><td>превращает текст в целое число</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card" id="s1">
+<h2>Что такое программирование</h2>
+<div class="def">Программирование - это процесс создания инструкций, которые компьютер может выполнить.</div>
+<ul>
+<li>Игры и сайты - лишь <strong>применение</strong> программирования. Суть - описание последовательности действий для компьютера.</li>
+<li>Браузер, Telegram, Discord, Steam, Minecraft, Photoshop - программы, которые кто-то написал.</li>
+<li>Без программ компьютер - просто набор электронных компонентов.</li>
+<li>Любое приложение - огромный набор инструкций.</li>
+</ul>
+<h3>Пример: калькулятор</h3>
+<p>Нажимаем <code>25 + 17 =</code>. Компьютер не «догадывается», что нужно сложить. Внутри программы заранее написано:</p>
+<div class="code">
+<div class="head"><span>как работает калькулятор</span></div>
+<pre>Если нажали «+»:
+  сохранить первое число,
+  дождаться второго числа,
+  выполнить сложение,
+  вывести результат.</pre>
+</div>
+</section>
+<section class="card" id="s2">
+<h2>Компьютер не думает</h2>
+<p>Компьютер:</p>
+<ul>
+<li>не понимает смысл слов;</li>
+<li>не делает выводы;</li>
+<li>не догадывается, что вы имели в виду.</li>
+</ul>
+<p>Он только <strong>точно выполняет инструкции</strong>, написанные программистом. Если написать «вывести "Привет" миллион раз» - он выведет миллион раз и не спросит зачем. Неправильную инструкцию он тоже выполнит.</p>
+<h3>«Умные» программы</h3>
+<p>Голосовой помощник, рекомендации YouTube, навигатор, спам-фильтр, ChatGPT кажутся умными. На самом деле внутри них - огромное количество алгоритмов.</p>
+<p>Как упрощённо работают рекомендации YouTube:</p>
+<ul class="flow">
+<li>Посмотрел видео про Python</li><li class="arrow">→</li>
+<li>Запомнить тему</li><li class="arrow">→</li>
+<li>Досмотрел до конца? Да</li><li class="arrow">→</li>
+<li>Понравилось</li><li class="arrow">→</li>
+<li>Показать похожие</li>
+</ul>
+<div class="callout"><b class="label">Важно:</b> чем «умнее» кажется программа, тем больше алгоритмов внутри неё.</div>
+</section>
+<section class="card" id="s3">
+<h2>Как устроен компьютер</h2>
+<ul>
+<li>Процессор не понимает Python. Он понимает только <strong>машинные инструкции</strong> - последовательности битов:</li>
+</ul>
+<div class="code">
+<div class="head"><span>машинные инструкции</span></div>
+<pre>10110010
+00011101
+11001010
+...</pre>
+</div>
+<ul>
+<li>В процессоре - <strong>миллиарды транзисторов</strong> (в современных - более 20 млрд). Транзистор - очень маленький электронный переключатель, как выключатель света.</li>
+</ul>
+<div class="grid2">
+<div class="box"><h3>Нет напряжения →<code>0</code></h3><p style="margin:0">Сигнала нет.</p></div>
+<div class="box"><h3>Есть напряжение →<code>1</code></h3><p style="margin:0">Сигнал есть.</p></div>
+</div>
+<p style="margin-top:12px">Состояний всего два, поэтому в компьютерах используется <strong>двоичная система счисления</strong>.</p>
+</section>
+<section class="card" id="s4">
+<h2>Зачем нужны языки программирования</h2>
+<p>Человеку писать <code>1010011011011010</code> невозможно. Поэтому мы пишем код на языке программирования, а специальная программа переводит его на язык процессора.</p>
+<div class="code">
+<div class="head"><span>Python</span></div>
+<pre><span class="f">print</span>(<span class="s">"Привет"</span>)</pre>
+</div>
+<div class="grid2">
+<div class="box">
+<h3>Почему языков много</h3>
+<p>Как инструменты: молоток, отвёртка, шуруповёрт, дрель - все полезны, но для разных задач. Языки тоже выбирают под задачу:</p>
+<ul>
+<li>сайты;</li>
+<li>мобильные приложения;</li>
+<li>игры;</li>
+<li>анализ данных;</li>
+<li>искусственный интеллект;</li>
+<li>встроенные устройства.</li>
+</ul>
+</div>
+<div class="box">
+<h3>Почему Python</h3>
+<ul>
+<li>простой синтаксис;</li>
+<li>можно сосредоточиться на логике, а не на сложных правилах языка;</li>
+<li>используется в крупных компаниях;</li>
+<li>анализ данных, автоматизация, веб-разработка, ИИ;</li>
+<li>отличный первый язык.</li>
+</ul>
+</div>
+</div>
+<div class="callout"><b class="label">Важно:</b> язык - лишь инструмент. Программист - тот, кто умеет <strong>понять задачу</strong>, <strong>разбить её на шаги (алгоритм)</strong> и только потом <strong>написать код</strong>. Освоить новый язык для такого человека - вопрос времени.</div>
+</section>
+<section class="card" id="s5">
+<h2>Где писать код</h2>
+<p>Онлайн-интерпретатор Python позволяет запускать программы прямо в браузере без установки.</p>
+<p>👉 <a href="https://www.online-python.com" rel="noopener" target="_blank">https://www.online-python.com</a></p>
+</section>
+<section class="card" id="s6">
+<h2>Вывод:<code>print()</code></h2>
+<p>Общение с компьютером началось с двух вещей: <strong>ввод</strong> (получить информацию) и <strong>вывод</strong> (показать результат).</p>
+<p><code>print()</code> - команда для вывода информации на экран.</p>
+<div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre><span class="f">print</span>(<span class="n">13</span>)</pre>
+<div class="outlabel">Результат</div>
+<pre class="out">13</pre>
+</div>
+<details><summary>Пример с ошибкой</summary><div class="code">
+<div class="head"><span>Python · ошибка</span><button type="button">Копировать</button></div>
+<pre><span class="f">print</span>(<span class="bad">Иван</span>)   <span class="c"># ❌ ошибка</span></pre>
+</div></details>
+<h3>Типы данных</h3>
+<ul>
+<li><strong>Числа</strong> пишем без кавычек: <code>print(13)</code>.</li>
+<li><strong>Текст (строки)</strong> пишем в кавычках - двойных или одинарных.</li>
+</ul>
+<details><summary>Дополнительный пример</summary><div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre><span class="f">print</span>(<span class="s">"Иван"</span>)
+<span class="f">print</span>(<span class="s">'Иван'</span>)</pre>
+<div class="outlabel">Результат</div>
+<pre class="out">Иван
+Иван</pre>
+</div></details>
+<div class="mistakes"><b class="label">Частые ошибки</b>
+<ul>
+<li>Текст без кавычек: <code class="err">print(Иван)</code> - ошибка.</li>
+<li>Разные кавычки по краям: <code class="err">"Иван'</code> - ошибка, открывающая и закрывающая кавычки должны быть одинаковыми.</li>
+</ul>
+</div>
+</section>
+<section class="card" id="s7">
+<h2>Ввод:<code>input()</code></h2>
+<p>Пока данные записаны прямо в коде, программа работает только с ними. Чтобы программа работала с разными людьми, нужен ввод.</p>
+<div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre><span class="f">input</span>(<span class="s">"Как тебя зовут?"</span>)</pre>
+</div>
+<ul>
+<li><code>input()</code> задаёт вопрос и <strong>ждёт</strong>, пока пользователь введёт ответ.</li>
+<li>Если ответ никуда не сохранить, программа сразу его «забудет».</li>
+</ul>
+<details><summary>Дополнительный пример</summary><div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre><span class="f">input</span>(<span class="s">"Как тебя зовут?"</span>)   <span class="c"># ответ получен, но не сохранён</span>
+<span class="f">print</span>(<span class="s">"Привет!"</span>)</pre>
+</div></details>
+</section>
+<section class="card" id="s8">
+<h2>Переменные</h2>
+<div class="def">Переменная - это место (ячейка памяти) с именем, куда можно положить значение: число или текст.</div>
+<div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>name = <span class="f">input</span>(<span class="s">"Как тебя зовут? "</span>)
+<span class="f">print</span>(<span class="s">"Привет,"</span>, name)</pre>
+<div class="outlabel">Пример работы (ввод: Иван)</div>
+<pre class="out">Как тебя зовут? Иван
+Привет, Иван</pre>
+</div>
+<p>По шагам:</p>
+<ol>
+<li>программа спрашивает имя;</li>
+<li>пользователь вводит значение;</li>
+<li>значение сохраняется в переменную <code>name</code>;</li>
+<li>переменная используется в <code>print()</code>.</li>
+</ol>
+<div class="callout"><b class="label">Важно:</b> знак <code>=</code> здесь означает не «равно», а <strong>«записать значение справа в переменную слева»</strong>. Например, <code>name = "Иван"</code>.</div>
+<h3>Две переменные</h3>
+<details><summary>Дополнительный пример</summary><div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>name = <span class="f">input</span>(<span class="s">"Как тебя зовут? "</span>)
+age = <span class="f">input</span>(<span class="s">"Сколько тебе лет? "</span>)
+
+<span class="f">print</span>(<span class="s">"Имя:"</span>, name)
+<span class="f">print</span>(<span class="s">"Возраст:"</span>, age)</pre>
+<div class="outlabel">Пример работы (ввод: Маша, 12)</div>
+<pre class="out">Как тебя зовут? Маша
+Сколько тебе лет? 12
+Имя: Маша
+Возраст: 12</pre>
+</div></details>
+<p>Такая программа получает данные от пользователя, хранит их и использует в ответе. Она начинает <strong>реагировать на пользователя</strong>.</p>
+</section>
+<section class="card" id="s9">
+<h2>Склеивание строк</h2>
+<div class="def"><code>+</code> между строками склеивает текст.</div>
+<div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>name = <span class="s">"Иван"</span>
+<span class="f">print</span>(<span class="s">"Привет, "</span> + name)</pre>
+<div class="outlabel">Результат</div>
+<pre class="out">Привет, Иван</pre>
+</div>
+<details><summary>Дополнительный пример</summary><div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>a = <span class="s">"Hello"</span>
+b = <span class="s">"World"</span>
+<span class="f">print</span>(a + b)</pre>
+<div class="outlabel">Результат</div>
+<pre class="out">HelloWorld</pre>
+</div></details>
+<details><summary>Дополнительный пример</summary><div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>a = <span class="s">"10"</span>
+b = <span class="s">"20"</span>
+<span class="f">print</span>(a + b)</pre>
+<div class="outlabel">Результат</div>
+<pre class="out">1020</pre>
+</div></details>
+<p><code>"10"</code> и <code>"20"</code> - это текст в кавычках, поэтому они склеиваются, а не складываются.</p>
+<details><summary>Пример с ошибкой</summary><div class="code">
+<div class="head"><span>Python · ошибка</span><button type="button">Копировать</button></div>
+<pre>name = <span class="s">"Аня"</span>
+age = <span class="n">15</span>
+<span class="f">print</span>(name + <span class="s">" "</span> + <span class="bad">age</span>)   <span class="c"># ❌ ошибка</span></pre>
+<div class="outlabel">Результат</div>
+<pre class="out">TypeError: can only concatenate str (not "int") to str</pre>
+</div></details>
+<p>Нельзя складывать строку и число.</p>
+<h3><code>input()</code>всегда возвращает текст</h3>
+<details><summary>Дополнительный пример</summary><div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>a = <span class="f">input</span>(<span class="s">"Введите число 1: "</span>)
+b = <span class="f">input</span>(<span class="s">"Введите число 2: "</span>)
+<span class="f">print</span>(a + b)</pre>
+<div class="outlabel">Пример работы (ввод: 5, 7)</div>
+<pre class="out">Введите число 1: 5
+Введите число 2: 7
+57</pre>
+</div></details>
+<div class="mistakes"><b class="label">Частые ошибки</b>
+<ul>
+<li>Склеить строку с числом: <code class="err">"Аня" + 15</code> - ошибка.</li>
+<li>Сложить ввод без <code>int()</code>: получится <code>57</code> вместо <code>12</code>.</li>
+</ul>
+</div>
+</section>
+<section class="card" id="s10">
+<h2>Преобразование:<code>int()</code></h2>
+<p><code>input()</code> возвращает текст. Чтобы считать, текст нужно превратить в целое число с помощью <code>int()</code>.</p>
+<p><strong>int</strong> (integer) - целочисленный тип данных.</p>
+<div class="code">
+<div class="head"><span>Python</span><button type="button">Копировать</button></div>
+<pre>a = <span class="k">int</span>(<span class="f">input</span>(<span class="s">"Введите число 1: "</span>))
+b = <span class="k">int</span>(<span class="f">input</span>(<span class="s">"Введите число 2: "</span>))
+
+<span class="f">print</span>(<span class="s">"Сумма:"</span>, a + b)
+<span class="f">print</span>(<span class="s">"Разность:"</span>, a - b)
+<span class="f">print</span>(<span class="s">"Произведение:"</span>, a * b)
+<span class="f">print</span>(<span class="s">"Деление:"</span>, a / b)</pre>
+<div class="outlabel">Пример работы (ввод: 10, 2)</div>
+<pre class="out">Введите число 1: 10
+Введите число 2: 2
+Сумма: 12
+Разность: 8
+Произведение: 20
+Деление: 5.0</pre>
+</div>
+<div class="callout"><b class="label">Важно:</b> деление <code>/</code> всегда даёт дробное число, поэтому результат - <code>5.0</code>, а не <code>5</code>.</div>
+</section>
+
+</main>
+<footer>
+<div class="wrap">
+<div class="brand"><span>Ink</span>Code</div>
+<p>Python · Справочник по основам</p>
+</div>
+</footer>
+<script>
+(function(){
+  document.querySelectorAll('.code button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.closest('.code').querySelector('pre');
+      var text = pre.innerText;
+      function done(){ var old = 'Копировать'; btn.textContent = 'Скопировано ✓'; setTimeout(function(){ btn.textContent = old; }, 1500); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = 'Не удалось'; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.navlinks a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function update(){
+    var idx = 0;
+    sections.forEach(function(s, i){ if (s && s.getBoundingClientRect().top <= (window.innerWidth <= 760 ? 115 : 45)) idx = i; });
+    links.forEach(function(a, i){ a.classList.toggle('active', i === idx); });
+    var act = links[idx];
+    if (act && act.parentElement.scrollWidth > act.parentElement.clientWidth) {
+      var box = act.parentElement;
+      var left = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
+      box.scrollTo({ left: left, behavior: 'smooth' });
+    }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+  var theme = document.getElementById('theme');
+  try { document.documentElement.dataset.theme = localStorage.getItem('ink-theme') || 'light'; } catch(e) {}
+  theme.addEventListener('click', function(){ var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('ink-theme', next); } catch(e) {} });
+})();
+</script>
+</body>
+</html>
